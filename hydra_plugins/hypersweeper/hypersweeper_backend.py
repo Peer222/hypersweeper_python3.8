@@ -7,7 +7,7 @@ import operator
 from collections.abc import Callable
 from functools import reduce
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Optional, Union, List, Dict
 
 from hydra.core.plugins import Plugins
 from hydra.plugins.sweeper import Sweeper
@@ -33,13 +33,13 @@ class HypersweeperBackend(Sweeper):
         self,
         opt_constructor: Callable,
         search_space: DictConfig,
-        resume: str | None = None,
-        budget: int | None = None,
-        n_trials: int | None = None,
-        budget_variable: str | None = None,
-        loading_variable: str | None = None,
-        saving_variable: str | None = None,
-        sweeper_kwargs: DictConfig | dict = None,
+        resume: Optional[str] = None,
+        budget: Optional[int] = None,
+        n_trials: Optional[int] = None,
+        budget_variable: Optional[str] = None,
+        loading_variable: Optional[str] = None,
+        saving_variable: Optional[str] = None,
+        sweeper_kwargs: Union[DictConfig,Dict] = None,
     ) -> None:
         """Backend for the Hypersweeper.
         Instantiate the sweeper with hydra and launch optimization.
@@ -83,8 +83,8 @@ class HypersweeperBackend(Sweeper):
         assert self.budget is not None or self.n_trials is not None, "Either budget or n_trials must be given."
         self.resume = resume
 
-        self.task_function: TaskFunction | None = None
-        self.sweep_dir: str | None = None
+        self.task_function: Optional[TaskFunction] = None
+        self.sweep_dir: Optional[str] = None
 
     def setup(
         self,
@@ -114,7 +114,7 @@ class HypersweeperBackend(Sweeper):
         self.task_function = task_function
         self.sweep_dir = config.hydra.sweep.dir
 
-    def sweep(self, arguments: list[str]) -> list | None:
+    def sweep(self, arguments: List[str]) -> Optional[List]:
         """Run PBT optimization and returns the incumbent configurations.
 
         Parameters

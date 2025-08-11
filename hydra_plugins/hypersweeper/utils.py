@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Dict, Optional, List, Tuple
 
 import ConfigSpace as CS
 import numpy as np
@@ -16,10 +16,10 @@ from omegaconf import OmegaConf
 class Info:
     """Information for the sweeper."""
 
-    config: dict
+    config: Dict
     budget: float
-    load_path: str | None = None
-    seed: int | None = None
+    load_path: Optional[str] = None
+    seed: Optional[int] = None
 
 
 @dataclass
@@ -31,7 +31,7 @@ class Result:
     cost: float = None
 
 
-def maybe_convert_types(k: str, v: Any, configspace: ConfigurationSpace) -> Any | None:
+def maybe_convert_types(k: str, v: Any, configspace: ConfigurationSpace) -> Optional[Any]:
     """Maybe convert types to match conditions and HP types.
 
     Types come from pandas Dataframe.
@@ -53,7 +53,7 @@ def maybe_convert_types(k: str, v: Any, configspace: ConfigurationSpace) -> Any 
     if np.isnan(v):
         v = None
     elif isinstance(v, float) and isinstance(
-        configspace[k], CS.UniformIntegerHyperparameter | CS.NormalIntegerHyperparameter | CS.BetaIntegerHyperparameter
+        configspace[k], (CS.UniformIntegerHyperparameter, CS.NormalIntegerHyperparameter, CS.BetaIntegerHyperparameter)
     ):
         v = int(v)
     return v
@@ -83,7 +83,7 @@ def read_warmstart_data(
     warmstart_filename: str,
     search_space: ConfigurationSpace,
     maximize: bool,
-) -> list[tuple[Info, Result]]:
+) -> List[Tuple[Info, Result]]:
     """Read initial design / warmstart data from csv-logfile.
 
     Parameters

@@ -7,6 +7,7 @@ from io import StringIO
 
 from ConfigSpace import ConfigurationSpace
 from omegaconf import DictConfig, ListConfig
+from typing import Union
 
 
 class JSONCfgEncoder(json.JSONEncoder):
@@ -33,7 +34,7 @@ class JSONCfgEncoder(json.JSONEncoder):
         return json.JSONEncoder.default(self, obj)
 
 
-def search_space_to_config_space(search_space: str | DictConfig) -> ConfigurationSpace:
+def search_space_to_config_space(search_space: Union[str, DictConfig]) -> ConfigurationSpace:
     """Convert hydra search space to SMAC's configuration space.
 
     See the [ConfigSpace docs](https://automl.github.io/ConfigSpace/master/API-Doc.html#)

@@ -7,7 +7,7 @@ import time
 from collections import defaultdict
 from collections.abc import Callable
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Dict, List, Optional, Union, Tuple
 
 import numpy as np
 import pandas as pd
@@ -29,7 +29,7 @@ class HypersweeperSweeper:
     def __init__(
         self,
         global_config: DictConfig,
-        global_overrides: list[str],
+        global_overrides: List[str],
         launcher: Launcher,
         make_optimizer: Callable,
         budget_arg_name: str,
@@ -38,26 +38,26 @@ class HypersweeperSweeper:
         cs: ConfigurationSpace,
         budget: int = 1_000_000,
         n_trials: int = 1_000_000,
-        optimizer_kwargs: dict[str, str] | None = None,
-        seeds: list[int] | None = None,
+        optimizer_kwargs: Optional[Dict[str, str]] = None,
+        seeds: Optional[List[int]] = None,
         seed_keyword: str = "seed",
         slurm: bool = False,
         slurm_timeout: int = 10,
         max_parallelization: float = 0.1,
         job_array_size_limit: int = 100,
-        max_budget: int | None = None,
-        base_dir: str | None = None,
-        min_budget: str | None = None,
-        wandb_project: str | None = None,
-        wandb_entity: str | None = None,
-        wandb_tags: list[str] | None = None,
+        max_budget: Optional[int] = None,
+        base_dir: Optional[str] = None,
+        min_budget: Optional[str] = None,
+        wandb_project: Optional[str] = None,
+        wandb_entity: Optional[str] = None,
+        wandb_tags: Optional[List[str]] = None,
         wandb_mode: str = "online",
         maximize: bool = False,
         deterministic: bool = True,
         checkpoint_tf: bool = False,
         load_tf: bool = False,
         checkpoint_path_typing: str = ".pt",
-        warmstart_file: str | None = None,
+        warmstart_file: Optional[str] = None,
     ):
         """Ask-Tell sweeper for hyperparameter optimization.
 
@@ -168,7 +168,7 @@ class HypersweeperSweeper:
         self.optimizer.checkpoint_path_typing = self.checkpoint_path_typing
         self.optimizer.seeds = seeds
 
-        self.warmstart_data: list[tuple[Info, Result]] = []
+        self.warmstart_data: List[Tuple[Info, Result]] = []
 
         if warmstart_file:
             self.warmstart_data = read_warmstart_data(
@@ -241,7 +241,7 @@ class HypersweeperSweeper:
 
                     job_overrides = tuple(self.global_overrides) + tuple(
                         f"{name}={val}"
-                        for name, val in zip([*names, self.seed_keyword], [*local_values, s], strict=True)
+                        for name, val in zip([*names, self.seed_keyword], [*local_values, s])
                     )
                     overrides.append(job_overrides)
             elif not self.deterministic:
@@ -254,7 +254,7 @@ class HypersweeperSweeper:
 
                 job_overrides = tuple(self.global_overrides) + tuple(
                     f"{name}={val}"
-                    for name, val in zip([*names, self.seed_keyword], [*values, infos[i].seed], strict=True)
+                    for name, val in zip([*names, self.seed_keyword], [*values, infos[i].seed])
                 )
                 overrides.append(job_overrides)
             else:
@@ -267,7 +267,7 @@ class HypersweeperSweeper:
                     values += [save_path]
 
                 job_overrides = tuple(self.global_overrides) + tuple(
-                    f"{name}={val}" for name, val in zip(names, values, strict=True)
+                    f"{name}={val}" for name, val in zip(names, values)
                 )
                 overrides.append(job_overrides)
 
@@ -315,7 +315,7 @@ class HypersweeperSweeper:
             )
         return save_path
 
-    def get_incumbent(self) -> tuple[Configuration | dict, float]:
+    def get_incumbent(self) -> Tuple[Union[Configuration, Dict], float]:
         """Get the best sequence of configurations so far.
 
         Returns:
@@ -333,7 +333,7 @@ class HypersweeperSweeper:
         inc_config = self.history["config"][best_current_id]
         return inc_config, inc_performance
 
-    def _write_csv(self, data: dict, filename: str) -> None:
+    def _write_csv(self, data: Dict, filename: str) -> None:
         """Write a dictionary to a csv file.
 
         Parameters
@@ -361,7 +361,7 @@ class HypersweeperSweeper:
         full_dataframe.to_csv(Path(self.output_dir) / f"{filename}.csv", index=False)
 
     def write_history(
-        self, performances: list[list[float]] | list[float], configs: list[Configuration], budgets: list[float]
+        self, performances: Union[List[List[float]],List[float]], configs: List[Configuration], budgets: List[float]
     ) -> None:
         """Write the history of the optimization to a csv file.
 
@@ -493,7 +493,7 @@ class HypersweeperSweeper:
             if self.seeds and self.deterministic:
                 seeds = np.zeros(len(performances))
 
-            for info, performance, cost in zip(infos, performances, costs, strict=True):
+            for info, performance, cost in zip(infos, performances, costs):
                 run_performance = float(np.mean(performance)) if self.seeds else performance
 
                 logged_performance = -run_performance if self.maximize else run_performance

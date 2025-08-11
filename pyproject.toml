@@ -15,14 +15,14 @@ dependencies = [
   "twine~=5.1.1",
   "bump-my-version",
   "configspace~=1.2.0",
-  "numpy~=1.24.4",
+  "numpy~=1.23.5",
   "wandb==0.16.6",
   "smac~=2.1",
-  "pandas~=2.1.0",
+  "pandas~=2.0.0",
   "matplotlib"
 ]
 
-requires-python = ">=3.10"
+requires-python = ">=3.8"
 authors = [{ name = "AutoML Hannover", email =  "automl@ai.uni-hannover.de" }]
 readme = "README.md"
 description = "Hydra sweeper integration of our favorite optimization packages, utilizing ask-and-tell interfaces."
